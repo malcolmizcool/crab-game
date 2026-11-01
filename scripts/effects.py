@@ -1,4 +1,5 @@
 import random
+import pygame
 
 
 class Effect:
@@ -23,11 +24,26 @@ class Rebound(Effect):
         shot.inherited = (-shot.inherited[0], -shot.inherited[1])
 
         shot.owner = "player"
-        shot.damage = player.stats["damage"] * 2
+        shot.damage = player.stat("damage") * 2
         shot.time_active = 0               
         return True
 
+
+class WideShot(Effect):
+
+    SPREAD = 15
+
+    def on_shoot(self, player, shot):
+        angle = random.uniform(- self.SPREAD, self.SPREAD)
+        shot.direction = tuple(pygame.Vector2(shot.direction).rotate(angle))
+
+class Glow(Effect):
+    def on_shoot(self, player, shot):
+        shot.trails.append("aether_glow")
+
 EFFECTS = {
     "rebound": Rebound,
+    "wide_shot": WideShot,
+    "glow": Glow
 }
 

@@ -11,6 +11,21 @@ SHOOT_DIRECTIONS = {
     pygame.K_LEFT: (-1, 0),
 }
 
+# shot size grows with damage
+BASE_DAMAGE = 3             # damage that gives a normal-size shot
+SIZE_PER_DAMAGE = 0.1       # +10% size for each point of damage above that
+MIN_SHOT_SIZE = 0.75
+MAX_SHOT_SIZE = 3           # big, because breaking the game is part of the fun
+SIZE_STEP = 0.25            # sizes snap to steps of this, so small changes don't just blur
+
+STAT_LIMITS = {
+    "fire_rate": (5, None),
+    "shot_speed": (0.5, 8),
+    "speed": (0.25, 3),
+    "damage": (0.5, None),
+    "range": (15, None)
+}
+
 class Player(Entity):
     def __init__(self, game, screen, scene):
         super().__init__([SCREEN_WIDTH - 50, SCREEN_HEIGHT // 2], game, screen, {
@@ -53,7 +68,7 @@ class Player(Entity):
     def update(self, events, room):
         super().update(room)
         if self.dying:
-            return      # no moving or shooting during the death animation
+            return     
 
 #----------------------------------------------------------
         for event in events:                                   #movement logic etc etc
@@ -82,8 +97,8 @@ class Player(Entity):
 
         x_input = self.movement[1] - self.movement[3]
         y_input = self.movement[2] - self.movement[0]
-        self.frame_movement = (x_input * self.stats["speed"] + self.stats["velocity"][0],
-                          y_input * self.stats["speed"] + self.stats["velocity"][1])
+        self.frame_movement = (x_input * self.stat("speed") + self.stats["velocity"][0],
+                          y_input * self.stat("speed") + self.stats["velocity"][1])
 
 
         
@@ -96,7 +111,7 @@ class Player(Entity):
         for key, direction in SHOOT_DIRECTIONS.items():
             if keys[key] and self.shot_cooldown == 0:
                 self.shoot(direction, room)
-                self.shot_cooldown = self.stats["fire_rate"]
+                self.shot_cooldown = self.stat("fire_rate")
                 break
 
 #-------------------------------------------------------------------- 
@@ -122,7 +137,7 @@ class Player(Entity):
 
             if player_rect.colliderect(shot_rect):
                 if any(item.on_hit(self, shot) for item in self.items):
-                    continue        # an item dealt with it (e.g. Rebound), so no damage
+                    continue        
                 self.take_damage(shot.damage)
                 shot.kill()
 
@@ -141,7 +156,15 @@ class Player(Entity):
                 room.spawn_enemies()
 
             if event.type == pygame.KEYDOWN and event.key == pygame.K_i:
+                room.add_pickup(ItemPickup("luminiferous_aether", (SCREEN_WIDTH  // 2 + 32, SCREEN_HEIGHT // 2), self.game, self.screen))
+
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_y:
                 room.add_pickup(ItemPickup("receipt", (SCREEN_WIDTH  // 2, SCREEN_HEIGHT // 2), self.game, self.screen))
+
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_u:
+                room.add_pickup(ItemPickup("sour_grapes", (SCREEN_WIDTH  // 2 - 32, SCREEN_HEIGHT // 2), self.game, self.screen))
 
             if event.type == pygame.KEYDOWN and event.key == pygame.K_h:
                 self.scene.chat.send("hello, world!")
@@ -153,9 +176,16 @@ class Player(Entity):
 
     def shoot(self, direction, room):
         shot = Shot(self.center(), "player", direction, "proj1", self.screen)
-        shot.damage = self.stats["damage"]
-        shot.speed = self.stats["shot_speed"]
-        shot.range = self.stats["range"]
+        shot.damage = self.stat("damage")
+        shot.speed = self.stat("shot_speed")
+        shot.range = self.stat("range")
+
+        size = 1 + (shot.damage - BASE_DAMAGE) * SIZE_PER_DAMAGE
+        size = max(MIN_SHOT_SIZE, min(size, MAX_SHOT_SIZE))
+        size = round(size / SIZE_STEP) * SIZE_STEP
+        if size != 1:
+            shot.set_size(size)
+        shot.centre_on(self.center())
         shot.inherited = (self.frame_movement[0] * 0.5,
                           self.frame_movement[1] * 0.5)
         for item in self.items:
@@ -165,6 +195,15 @@ class Player(Entity):
     def add_item(self, item):
         self.items.append(item)
         item.on_pickup(self)
+
+    def stat(self, name):
+        value = self.stats[name]
+        low, high = STAT_LIMITS.get(name, (None, None))
+        if low is not None:
+            value = max(low, value)
+        if high is not None:
+            value = min(high, value)
+        return value
 
 
 

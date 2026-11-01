@@ -94,6 +94,13 @@ class Room:
     def update(self):
         for shot in self.shots:
             shot.update(self.solid_rects())
+            if shot.trails and not shot.dying and random.random() < shot.trail_chance:
+                p_type = random.choice(shot.trails)
+                x, y = shot.hitbox().center
+                pos = (x + random.uniform(-2, 2), y + random.uniform(-2, 2))
+                drift = [random.uniform(-0.2, 0.2), random.uniform(-0.2, 0.2)]
+                self.particles.append(Particle(self.game, p_type, pos, velocity=drift))
+
         for enemy in self.enemies:
             enemy.update(self)
 
@@ -128,7 +135,6 @@ class Room:
         for thing in things:
             thing.draw()
 
-        # item glow goes over the room, then each item is drawn again over its own glow
         for pickup in self.pickups:
             pickup.draw_glow()
             pickup.draw()

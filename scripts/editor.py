@@ -10,11 +10,11 @@ class LevelEditor:
         self.screen = screen
 
         self.tilemap = Tilemap(self.game, self.screen)
-        self.assets = self.tilemap.assets       # {type: [variant images]}
+        self.assets = self.tilemap.assets      
 
         self.tile_list = list(self.assets)
-        self.tile_group = 0                     # which type (rock, wood...)
-        self.tile_variant = 0                   # which image within that type
+        self.tile_group = 0                     
+        self.tile_variant = 0                   
         self.clicking = False
         self.right_clicking = False
 

@@ -1,6 +1,28 @@
 import pygame
+import os
+from functools import cache
 from scripts.helpers import *
 from data.constants import *
+
+
+SHOT_PARTICLE_CHANCE = 0.5
+
+@cache
+def shot_sprites(type):
+    folder = "projectiles/" + type
+    sizes = sorted((load_image(folder + "/" + name)
+                    for name in os.listdir("assets/" + folder) if name.endswith(".png")),
+                   key=lambda img: img.get_width())
+    death = load_images(folder + "/" + type + "_death")
+    return sizes, death
+
+
+@cache
+def sized_sprites(type, size):
+    sizes, death = shot_sprites(type)
+    target = sizes[0].get_width() * size
+    image = min(sizes, key=lambda img: abs(img.get_width() - target))
+    return image, death
 
 class Shot:
     def __init__(self, pos, owner, direction, type, screen):
@@ -20,8 +42,7 @@ class Shot:
         self.inherited = (0, 0)
         
         
-        self.asset = load_image("projectiles/" + self.type + ".png")
-        self.death_assets = load_images("projectiles/" + self.type + "_death")
+        self.asset, self.death_assets = sized_sprites(self.type, 1)
         
         self.spectral = False
         self.homing = False
@@ -31,6 +52,9 @@ class Shot:
         self.death_frame = 0
 
         self.modifiers = []
+
+        self.trails = []
+        self.trail_chance = SHOT_PARTICLE_CHANCE
 
     def update(self, solids):
         self.time_active += 1
@@ -68,10 +92,25 @@ class Shot:
             image = self.death_assets[self.death_frame]
         else:
             image = self.asset
-        self.screen.blit(image, (self.pos[0], self.pos[1]))
+        centre = self.hitbox().center
+        self.screen.blit(image, image.get_rect(center=centre))
 
     def kill(self):
         self.dying = True
+
+    def set_size(self, size):
+        self.size = size
+        self.asset, self.death_assets = sized_sprites(self.type, size)
+
+    def set_type(self, type):
+        centre = self.hitbox().center
+        self.type = type
+        self.asset, self.death_assets = sized_sprites(type, self.size)
+        self.centre_on(centre)
+
+    def centre_on(self, point):
+        self.pos = [point[0] - self.asset.get_width() / 2,
+                    point[1] - self.asset.get_height() / 2]
 
     def hitbox(self):
         return pygame.Rect(self.pos[0], self.pos[1], self.asset.get_width(), self.asset.get_height())
