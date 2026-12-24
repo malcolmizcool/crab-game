@@ -18,7 +18,7 @@ ITEMS = {
         "sprite": "items/sourgrapes.png",
         "pools": ["room_clear", "treasure"],
         "quality": 4,
-        "stats": {"damage": 2, "speed": 0.5, "fire_rate": -10, "range": 50, "shot_speed": .2},
+        "stats": {"damage": 2, "speed": 0.5, "fire_rate": -10, "range": 50, "shot_speed": .5},
         "flags": [],
         "effects": [],
         "particles": True,
@@ -26,13 +26,25 @@ ITEMS = {
     "luminiferous_aether": {
         "item_no": 3,
         "name": "Luminiferous Aether",
-        "tooltip": "Medium not needed? M and M are proud!",
+        "tooltip": "M and M are proud!",
         "sprite": "items/luminiferousaether.png",
         "pools": ["room_clear", "treasure"],
         "quality": 3,
-        "stats": {"damage": 0.5, "fire_rate": -4, "range": 35, "shot_speed": .25},
+        "stats": {"damage": 0.5, "fire_rate": -4, "range": 35, "shot_speed": .5},
         "flags": ["spectral"],
         "effects": ["wide_shot", "glow"],
         "particles": True
+    },
+    "new_moon": {
+        "item_no": 4,
+        "name": "New Moon",
+        "tooltip": "",
+        "sprite": "items/moon.png",
+        "pools": [],
+        "quality": 0,
+        "stats": {},
+        "flags": [],
+        "effects": ["new_moon"],
+        "particles": False
     }
 }

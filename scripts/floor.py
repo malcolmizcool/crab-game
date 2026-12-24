@@ -91,18 +91,23 @@ class Room:
 
 
 
-    def update(self):
+    def update(self, player):
         for shot in self.shots:
             shot.update(self.solid_rects())
-            if shot.trails and not shot.dying and random.random() < shot.trail_chance:
-                p_type = random.choice(shot.trails)
-                x, y = shot.hitbox().center
-                pos = (x + random.uniform(-2, 2), y + random.uniform(-2, 2))
-                drift = [random.uniform(-0.2, 0.2), random.uniform(-0.2, 0.2)]
-                self.particles.append(Particle(self.game, p_type, pos, velocity=drift))
+            if shot.trails and not shot.dying:
+                amount = shot.trail_chance * shot.size
+                count = int(amount) + (random.random() < amount % 1)
+                hitbox = shot.hitbox()
+                spread = hitbox.width / 2
+                for _ in range(count):
+                    p_type = random.choice(shot.trails)
+                    pos = (hitbox.centerx + random.uniform(-spread, spread),
+                           hitbox.centery + random.uniform(-spread, spread))
+                    drift = [random.uniform(-0.2, 0.2), random.uniform(-0.2, 0.2)]
+                    self.particles.append(Particle(self.game, p_type, pos, velocity=drift))
 
         for enemy in self.enemies:
-            enemy.update(self)
+            enemy.update(self, player)
 
         self.enemies = [e for e in self.enemies if e.alive]
         self.shots = [s for s in self.shots if s.alive]
@@ -139,6 +144,11 @@ class Room:
             pickup.draw_glow()
             pickup.draw()
 
+
+        for item in player.items:
+            item.draw(self.screen)
+
+
         for shot in self.shots:
             shot.draw()
 
@@ -147,6 +157,10 @@ class Room:
 
         if self.game.debugState:
             self.draw_hitboxes(player)
+
+
+        for direction, door in self.door_hitboxes.items():
+            pygame.draw.rect(self.screen, (60, 40, 30), door)
 
     def draw_hitboxes(self, player):
         pygame.draw.rect(self.screen, (0, 255, 0), player.hitbox(), 1)

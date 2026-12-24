@@ -38,6 +38,7 @@ class Shot:
         self.range = 45
 
         self.time_active = 0
+        self.distance = 0
 
         self.inherited = (0, 0)
         
@@ -58,8 +59,9 @@ class Shot:
 
     def update(self, solids):
         self.time_active += 1
+        self.distance += self.speed
 
-        if self.range <= self.speed * self.time_active:
+        if self.range <= self.distance:
             self.kill()
 
         if self.dying:

@@ -17,7 +17,7 @@ class GameScene:
 
 
         room = self.floor.current_room()
-        room.update()
+        room.update(self.player)
         self.player.update(events, room)
 
         for direction, door in room.door_hitboxes.items():
@@ -28,5 +28,7 @@ class GameScene:
         self.chat.update()
 
         self.floor.current_room().draw(self.player)
+
+
         self.chat.draw()
 

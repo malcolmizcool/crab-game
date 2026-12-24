@@ -3,6 +3,7 @@ from scripts.helpers import *
 from scripts.projectiles import *
 from scripts.entities import *
 from  scripts.item_script import *
+from scripts.bosses import *
 
 SHOOT_DIRECTIONS = {
     pygame.K_UP: (0, -1),
@@ -11,12 +12,12 @@ SHOOT_DIRECTIONS = {
     pygame.K_LEFT: (-1, 0),
 }
 
-# shot size grows with damage
-BASE_DAMAGE = 3             # damage that gives a normal-size shot
-SIZE_PER_DAMAGE = 0.1       # +10% size for each point of damage above that
+
+BASE_DAMAGE = 3            
+SIZE_PER_DAMAGE = 0.1 
 MIN_SHOT_SIZE = 0.75
-MAX_SHOT_SIZE = 3           # big, because breaking the game is part of the fun
-SIZE_STEP = 0.25            # sizes snap to steps of this, so small changes don't just blur
+MAX_SHOT_SIZE = 3           
+SIZE_STEP = 0.25           
 
 STAT_LIMITS = {
     "fire_rate": (5, None),
@@ -44,9 +45,9 @@ class Player(Entity):
             "velocity": [0, 0],
             "speed": 1,
             "damage": 3,
-            "fire_rate": 30,
-            "shot_speed": 1,
-            "range": 45,
+            "fire_rate": 5,
+            "shot_speed": 2,
+            "range": 300,
             "coins": 0,
         }
         self.health = 6
@@ -68,7 +69,10 @@ class Player(Entity):
     def update(self, events, room):
         super().update(room)
         if self.dying:
-            return     
+            return
+
+        for item in self.items:
+            item.update(self, room)     
 
 #----------------------------------------------------------
         for event in events:                                   #movement logic etc etc
@@ -166,8 +170,15 @@ class Player(Entity):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_u:
                 room.add_pickup(ItemPickup("sour_grapes", (SCREEN_WIDTH  // 2 - 32, SCREEN_HEIGHT // 2), self.game, self.screen))
 
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_m:
+                room.add_pickup(ItemPickup("new_moon", (SCREEN_WIDTH  // 2 - 64, SCREEN_HEIGHT // 2), self.game, self.screen))
+
             if event.type == pygame.KEYDOWN and event.key == pygame.K_h:
                 self.scene.chat.send("hello, world!")
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_q:
+                boss = BOSSES["boss1"]((SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2), self.game, self.screen)
+                room.add_enemy(boss)
 
                 
 

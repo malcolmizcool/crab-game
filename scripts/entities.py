@@ -72,6 +72,15 @@ class Entity:
         if self.health <= 0:
             self.start_dying()
 
+    def check_shot_hits(self, room):
+        """Take damage from any player shot touching this entity. Call this from an enemy's update."""
+        for shot in room.shots:
+            if shot.owner != "player" or shot.dying or not shot.alive:
+                continue
+            if self.hitbox().colliderect(shot.hitbox()):
+                shot.kill()
+                self.take_damage(shot.damage)
+
     def start_dying(self):
         self.dying = True
         if "death" in self.animations:
@@ -144,7 +153,7 @@ class Slime(Entity):
         self.shoot_cooldown = random.randint(30, 100)
 
 
-    def update(self, room):
+    def update(self, room, player):
 
         super().update(room)
         if self.dying:
@@ -168,15 +177,9 @@ class Slime(Entity):
             self.movement_cooldown = 60
 
 
-        for shot in room.shots:
-            if shot.owner != "player" or shot.dying or not shot.alive:
-                continue
-            if self.hitbox().colliderect(shot.hitbox()):
-                shot.kill()
-                self.take_damage(shot.damage)
+        self.check_shot_hits(room)
 
 
-        
     def shoot(self, room):
         for direction in DIRECTIONS.values():
             proj = Shot(self.center(), "slime", direction, "proj1", self.screen)
@@ -186,7 +189,7 @@ class Slime(Entity):
 
     def on_death_finished(self):
         super().on_death_finished()
-        # four diagonal shots when the slime dies
+
         for direction in [(1, 1), (1, -1), (-1, 1), (-1, -1)]:
             proj = Shot(self.center(), "slime", direction, "proj1", self.screen)
             proj.damage = self.damage

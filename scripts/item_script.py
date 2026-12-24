@@ -38,6 +38,14 @@ class Item:
                 return True
         return False
 
+    def update(self, player, room):
+        for effect in self.effects:
+            effect.on_update(player, room)
+
+    def draw(self, screen):
+        for effect in self.effects:
+            effect.draw(screen)
+
 
 class ItemPickup:
     def __init__(self, id, pos, game, screen):
