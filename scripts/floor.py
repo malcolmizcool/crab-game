@@ -157,6 +157,8 @@ class Room:
 
         if self.game.debugState:
             self.draw_hitboxes(player)
+            fps = self.game.font.render(str(int(self.game.clock.get_fps())), False, CHAT_COLOUR)
+            self.screen.blit(fps, (0, 0))
 
 
         for direction, door in self.door_hitboxes.items():

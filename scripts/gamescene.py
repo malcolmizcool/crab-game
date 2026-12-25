@@ -1,7 +1,8 @@
-import pygame
 from scripts.player import *
 from scripts.floor import *
 from scripts.chat import ChatLog
+from scripts.saves import *
+from data.constants import *
 
 class GameScene:
     def __init__(self, game, screen):
@@ -10,9 +11,11 @@ class GameScene:
         self.chat = ChatLog(screen)
         self.player = Player(game, screen, self)
         self.floor = Floor(game, screen)
+        self.raw_game_timer = 0
 
     def run(self, events):
         self.screen.fill((54, 60, 66))
+        self.raw_game_timer += 1
 
 
 

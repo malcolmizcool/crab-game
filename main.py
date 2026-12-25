@@ -1,11 +1,12 @@
 import pygame
-
+import json
 
 from scripts.menu import Menu, PauseMenu
 from scripts.editor import LevelEditor
 from scripts.gamescene import GameScene
 from scripts.gameover import GameOver
 from data.constants import *
+from scripts.saves import *
 
 pygame.init()
 
@@ -18,7 +19,7 @@ class Button:
         self.text_colour = text_colour
         self.game = game
         self.screen = screen
-        self.text_surface = self.font.render(self.text, True, self.text_colour)
+        self.text_surface = self.font.render(self.text, False, self.text_colour)
         self.on_click = on_click
         self.selected = selected
 
@@ -49,7 +50,9 @@ class Button:
 
 class Game:
     def __init__(self):
-        self.window = pygame.display.set_mode((SCREEN_WIDTH * SCALE, SCREEN_HEIGHT * SCALE)) 
+        self.window = pygame.display.set_mode((SCREEN_WIDTH * SCALE, SCREEN_HEIGHT * SCALE), pygame.RESIZABLE)
+        self.scale = SCALE
+        self.offset = (0, 0)
         self.screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT)) 
         self.clock = pygame.time.Clock()
         self.running = True
@@ -60,19 +63,25 @@ class Game:
         self.screenState = "menu" #default screen state. 
         self.debugState = False 
 
+        self.save = open_save_file()
+
         self.menu = Menu(self, self.screen)
         self.level_editor = LevelEditor(self, self.screen)
         self.pause = PauseMenu(self, self.screen)
         self.scene = GameScene(self, self.screen)
         self.gameover = GameOver(self, self.screen)
 
-        
+
+
+
 
     def run(self):
         while self.running:
             events = pygame.event.get()
             for event in events: #quit event
                 if event.type == pygame.QUIT:
+                    write_save_file(self.save)
+
                     self.running = False
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_BACKQUOTE:
                     self.debugState = not self.debugState
@@ -89,6 +98,7 @@ class Game:
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                         self.screenState = "pause"
                 self.scene.run(events)
+                
 
             elif self.screenState == "gameover":
                 self.gameover.run(events)
@@ -110,9 +120,20 @@ class Game:
 
 
 
-            pygame.transform.scale(self.screen, self.window.get_size(), self.window)
+            self.draw_window()
             pygame.display.flip()
             self.clock.tick(60)
+
+
+    def draw_window(self):
+        #only scale by whole numbers so the pixels stay even, with black bars around the rest
+        w, h = self.window.get_size()
+        self.scale = max(1, min(w // SCREEN_WIDTH, h // SCREEN_HEIGHT))
+        size = (SCREEN_WIDTH * self.scale, SCREEN_HEIGHT * self.scale)
+        self.offset = ((w - size[0]) // 2, (h - size[1]) // 2)
+
+        self.window.fill((0, 0, 0))
+        self.window.blit(pygame.transform.scale(self.screen, size), self.offset)
 
     def change_screen_state(self, new_state):
         self.screenState = new_state
@@ -123,7 +144,7 @@ class Game:
 
     def mouse_pos(self):
         x, y = pygame.mouse.get_pos()
-        return x // SCALE, y // SCALE
+        return (x - self.offset[0]) // self.scale, (y - self.offset[1]) // self.scale
 
     def send_chat(self, text):
         self.scene.chat.send(text)

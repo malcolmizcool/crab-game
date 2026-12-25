@@ -10,7 +10,7 @@ NUMBER_OF_CHATS_SHOWN = 4
 class ChatLog:
     def __init__(self, screen):
         self.screen = screen
-        self.font = pygame.Font("assets/fonts/PixeloidSans.ttf", 9)
+        self.font = pygame.font.Font("assets/fonts/PixeloidSans.ttf", 9)
 
 
         self.messages = []
@@ -19,7 +19,7 @@ class ChatLog:
         text = str(text)
         self.messages.insert(0, {
             "text": text,                                         
-            "image": self.font.render(text, False, TEXT_COLOUR),
+            "image": self.font.render(text, False, ACHIEVEMENT_CHAT_COLOUR),
             "timer": CHAT_TIME,                                   
         })
 

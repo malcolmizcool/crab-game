@@ -8,7 +8,7 @@ class GameOver:
         self.game = game
         self.screen = screen
         self.asset = load_image("misc/death_overlay.png")
-        self.title_text = pygame.Font("assets/fonts/PixeloidSans.ttf", 10)
+        self.title_text = pygame.font.Font("assets/fonts/PixeloidSans.ttf", 10)
 
     def run(self, events):
         for event in events:

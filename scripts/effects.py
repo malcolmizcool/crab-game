@@ -84,6 +84,7 @@ class Moon:
             if dist == 0:
                 continue
             accel = min(self.G / (dist * dist), self.MAX_A)
+            accel *= max(1, (shot.speed / 2) ** 1.5)
             vel = pygame.Vector2(shot.direction) * shot.speed + to_moon.normalize() * accel
             if vel.length() == 0:
                 continue

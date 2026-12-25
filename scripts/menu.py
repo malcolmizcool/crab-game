@@ -26,7 +26,7 @@ class Menu:
         self.screen = screen
 
         self.menuState = "home" #shows the save files. when a file is selected, start game and load the save file
-        self.titletext = self.game.font.render("super cool crab game!", True, (255, 255, 255))
+        self.titletext = self.game.font.render("super cool crab game!", False, (255, 255, 255))
 
 
         # --- buttons ---
@@ -74,7 +74,6 @@ class Menu:
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_s:
-                    print("settings clicked!")
                     self.game.screenState = "settings"
 
         

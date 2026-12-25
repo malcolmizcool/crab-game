@@ -3,6 +3,7 @@ import random
 from scripts.helpers import *
 from data.constants import *
 from scripts.projectiles import *
+from scripts.saves import *
 
 
 DIRECTIONS = {
@@ -72,8 +73,10 @@ class Entity:
         if self.health <= 0:
             self.start_dying()
 
+        if self.enemy_type:
+            modify_enemy_data(self.game.save, self.enemy_type, "damage_dealt", amount=amount)
+
     def check_shot_hits(self, room):
-        """Take damage from any player shot touching this entity. Call this from an enemy's update."""
         for shot in room.shots:
             if shot.owner != "player" or shot.dying or not shot.alive:
                 continue
@@ -90,6 +93,8 @@ class Entity:
 
     def on_death_finished(self):
         self.alive = False
+        if self.enemy_type:
+            modify_enemy_data(self.game.save, self.enemy_type, "kills")
         
 
     def hitbox(self):
@@ -151,6 +156,9 @@ class Slime(Entity):
         self.movement_cooldown = 0
         self.damage = 0
         self.shoot_cooldown = random.randint(30, 100)
+        self.enemy_type = "slime"
+
+        
 
 
     def update(self, room, player):
