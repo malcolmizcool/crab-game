@@ -1,7 +1,7 @@
 import pygame
 from data.constants import *
-from scripts.helpers import *
-from scripts.tilemap import *
+from scripts.core.helpers import *
+from scripts.world.tilemap import *
 
 class LevelEditor:
     def __init__(self, game, screen):

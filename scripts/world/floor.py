@@ -1,10 +1,10 @@
 import pygame
-from scripts.entities import *
-from scripts.tilemap import *
+from scripts.characters.entities import *
+from scripts.world.tilemap import *
 from data.constants import *
 import json
-from scripts.item_script import *
-from scripts.particle import *
+from scripts.items.item_script import *
+from scripts.world.particle import *
 
 DOOR_SIZE = 32
 DOOR_DEPTH = 8
@@ -126,6 +126,8 @@ class Room:
     def add_enemy(self, enemy):
         enemy.room = self
         self.enemies.append(enemy)
+        if enemy.enemy_type:
+            modify_enemy_data(self.game.save, enemy.enemy_type, "encounters")
 
     def add_pickup(self, pickup):
         pickup.room = self

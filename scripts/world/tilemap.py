@@ -1,5 +1,5 @@
 import pygame
-from scripts.helpers import *
+from scripts.core.helpers import *
 from data.constants import *
 import json
 

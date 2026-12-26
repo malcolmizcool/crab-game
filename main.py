@@ -1,12 +1,12 @@
 import pygame
 import json
 
-from scripts.menu import Menu, PauseMenu
-from scripts.editor import LevelEditor
-from scripts.gamescene import GameScene
-from scripts.gameover import GameOver
+from scripts.screens.menu import Menu, PauseMenu
+from scripts.screens.editor import LevelEditor
+from scripts.screens.gamescene import GameScene
+from scripts.screens.gameover import GameOver
 from data.constants import *
-from scripts.saves import *
+from scripts.core.saves import *
 
 pygame.init()
 

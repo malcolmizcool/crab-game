@@ -1,7 +1,7 @@
-from scripts.player import *
-from scripts.floor import *
-from scripts.chat import ChatLog
-from scripts.saves import *
+from scripts.characters.player import *
+from scripts.world.floor import *
+from scripts.screens.chat import ChatLog
+from scripts.core.saves import *
 from data.constants import *
 
 class GameScene:

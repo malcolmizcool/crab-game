@@ -1,9 +1,9 @@
 import pygame
 import random
-from scripts.helpers import *
+from scripts.core.helpers import *
 from data.constants import *
-from scripts.projectiles import *
-from scripts.saves import *
+from scripts.characters.projectiles import *
+from scripts.core.saves import *
 
 
 DIRECTIONS = {
@@ -31,6 +31,9 @@ class Entity:
         self.invincible = 0
         self.invincibility_time = 0         
         self.dying = False
+
+        self.player = False
+        self.enemy_type = None
 
         self.action = ""
         self.set_action("default")
@@ -75,6 +78,8 @@ class Entity:
 
         if self.enemy_type:
             modify_enemy_data(self.game.save, self.enemy_type, "damage_dealt", amount=amount)
+
+        
 
     def check_shot_hits(self, room):
         for shot in room.shots:
@@ -154,7 +159,7 @@ class Slime(Entity):
 
         self.health = 10
         self.movement_cooldown = 0
-        self.damage = 0
+        self.damage = 5
         self.shoot_cooldown = random.randint(30, 100)
         self.enemy_type = "slime"
 

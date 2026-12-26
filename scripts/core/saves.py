@@ -11,7 +11,7 @@ def create_save_file():
         player_data = { 
             "game_version": 0.1,
             "player_info": {
-                "name": "King Blob"
+                "name": ""
             },
 
             "unlocked_items": {}, #unlocks
@@ -20,9 +20,9 @@ def create_save_file():
             "unlocked_rooms": {},
             "unlocked_achievements": {},
 
-            "enemy_data": {}, #times killed, times killed by, damage dealt, encounters
-            "total_wins": {},
-            "total_deaths": {},
+            "enemy_data": {}, #deaths, kills, damage dealt, encounters (see create_enemy_entry())
+            "total_wins": 0,
+            "total_deaths": 0,
             "performance": {
                 "rating": 0,
                 "winstreak": 0
@@ -39,7 +39,7 @@ def write_save_file(data, chat=None):
             chat.send("game saved!")
     except OSError:
         if chat:
-            chat.send("error writing to save file. the game has not been saved.")
+            chat.send("error writing to save file. your progress has not been saved.")
 
 
 def open_save_file():
@@ -51,7 +51,7 @@ def open_save_file():
 def create_enemy_entry(save, enemy):
     save["enemy_data"][enemy] = {
         "kills": 0,
-        "killed_by": 0,
+        "deaths": 0,
         "damage_dealt": 0,
         "encounters": 0
     }

@@ -1,5 +1,5 @@
-from scripts.entities import *
-from scripts.projectiles import *
+from scripts.characters.entities import *
+from scripts.characters.projectiles import *
 
 def wait(frames):
     for _ in range(frames):

@@ -1,4 +1,4 @@
-from scripts.helpers import *
+from scripts.core.helpers import *
 
 class Particle:
     def __init__(self, game, p_type, pos, velocity = [0, 0], frame = 0, animation_rate = 2):

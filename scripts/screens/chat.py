@@ -15,11 +15,11 @@ class ChatLog:
 
         self.messages = []
 
-    def send(self, text):
+    def send(self, text, colour=(CHAT_COLOUR)):
         text = str(text)
         self.messages.insert(0, {
             "text": text,                                         
-            "image": self.font.render(text, False, ACHIEVEMENT_CHAT_COLOUR),
+            "image": self.font.render(text, False, colour),
             "timer": CHAT_TIME,                                   
         })
 

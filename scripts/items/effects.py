@@ -1,7 +1,7 @@
 import random
 import pygame
 
-from scripts.helpers import load_image
+from scripts.core.helpers import load_image
 from data.constants import SCREEN_HEIGHT, SCREEN_WIDTH
 
 

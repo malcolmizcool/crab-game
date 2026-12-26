@@ -1,9 +1,9 @@
 import pygame
-from scripts.helpers import *
-from scripts.projectiles import *
-from scripts.entities import *
-from  scripts.item_script import *
-from scripts.bosses import *
+from scripts.core.helpers import *
+from scripts.characters.projectiles import *
+from scripts.characters.entities import *
+from  scripts.items.item_script import *
+from scripts.characters.bosses import *
 
 SHOOT_DIRECTIONS = {
     pygame.K_UP: (0, -1),
@@ -38,6 +38,9 @@ class Player(Entity):
         })
 
         self.scene = scene
+
+        self.player = True
+        self.enemy_type = None
 
         self.items = []
         self.hitbox_offset = (2, 4, 2, 1)
@@ -143,6 +146,9 @@ class Player(Entity):
                 if any(item.on_hit(self, shot) for item in self.items):
                     continue        
                 self.take_damage(shot.damage)
+                if self.dying:
+                    modify_enemy_data(self.game.save, shot.owner, "deaths")
+                    self.game.save["total_deaths"] += 1
                 shot.kill()
 
 # items 
@@ -202,6 +208,8 @@ class Player(Entity):
         for item in self.items:
             item.on_shoot(self, shot)
         room.shots.append(shot)
+
+
 
     def add_item(self, item):
         self.items.append(item)

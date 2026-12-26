@@ -1,7 +1,7 @@
 from data.items import ITEMS
-from scripts.effects import EFFECTS
-from scripts.helpers import *
-from scripts.particle import Particle
+from scripts.items.effects import EFFECTS
+from scripts.core.helpers import *
+from scripts.world.particle import Particle
 
 import math
 import random

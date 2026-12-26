@@ -1,7 +1,7 @@
 import pygame
 import os
 from functools import cache
-from scripts.helpers import *
+from scripts.core.helpers import *
 from data.constants import *
 
 
